@@ -6,3 +6,5 @@
 Figures/
 .positai
 Input_all/
+.DS_Store
+Input/.DS_Store
