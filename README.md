@@ -15,7 +15,9 @@ The code repository does not contain:
 Running the Rmd file will automatically generate two files: the Md file and the HTML file. The rendered Md file is uploaded to Github for easy browsing.
 
 # Notes
-Authored by: Patricia Tran and Damanyanti Rodriguez Ramos
+
+Code authored by: Patricia Tran and Damanyanti Rodriguez Ramos
+
 Lab: Erica Majumder, Department of Bacteriology, University of Wisconsin-Madison
 
-Citation: [preprint link to come]
+Full citation: [preprint link to come]
