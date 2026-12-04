@@ -40,6 +40,7 @@ Patricia Tran & Damayanti Rodriguez Ramos
   - [17.4 Beta Diversity (Bray-Curtis
     NMDS)](#174-beta-diversity-bray-curtis-nmds)
 - [18 Soil Biogeochemistry Plots](#18-soil-biogeochemistry-plots)
+- [19 Session info](#19-session-info)
 
 # 1 About This Project
 
@@ -1494,3 +1495,86 @@ soil_chemistry_all_samples %>%
 ``` r
 ggsave("Figures/some_biogeochem_data.pdf", width = 11, height = 11, create.dir = TRUE)
 ```
+
+# 19 Session info
+
+``` r
+sessionInfo()
+```
+
+    ## R version 4.6.0 (2026-04-24)
+    ## Platform: aarch64-apple-darwin23
+    ## Running under: macOS Tahoe 26.7.3
+    ## 
+    ## Matrix products: default
+    ## BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib 
+    ## LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+    ## 
+    ## locale:
+    ## [1] en_US.UTF-8/en_US.UTF-8/en_US.UTF-8/C/en_US.UTF-8/en_US.UTF-8
+    ## 
+    ## time zone: America/Chicago
+    ## tzcode source: internal
+    ## 
+    ## attached base packages:
+    ## [1] stats     graphics  grDevices utils     datasets  methods   base     
+    ## 
+    ## other attached packages:
+    ##  [1] igraph_2.3.4       phyloseq_1.56.0    ggvenn_0.1.19      ggpubr_1.0.0      
+    ##  [5] ggordiplots_0.4.3  glue_1.8.1         ggrepel_0.9.8      vegan_2.7-6       
+    ##  [9] permute_0.10-0     pheatmap_1.0.13    colorspace_2.1-4   plotly_4.12.1     
+    ## [13] cowplot_1.2.0      RColorBrewer_1.1-3 ggtext_0.2.0       readxl_1.6.0      
+    ## [17] lubridate_1.9.5    forcats_1.0.1      stringr_1.6.0      dplyr_1.2.1       
+    ## [21] purrr_1.2.2        readr_2.2.0        tidyr_1.3.2        tibble_3.3.1      
+    ## [25] ggplot2_4.0.4      tidyverse_2.0.0   
+    ## 
+    ## loaded via a namespace (and not attached):
+    ##  [1] gridExtra_2.3.1             rlang_1.3.0                
+    ##  [3] magrittr_2.0.5              ade4_1.7-24                
+    ##  [5] otel_0.3.0                  matrixStats_1.5.0          
+    ##  [7] compiler_4.6.0              mgcv_1.9-5                 
+    ##  [9] systemfonts_1.3.3           vctrs_0.7.3                
+    ## [11] reshape2_1.4.5              pkgconfig_2.0.3            
+    ## [13] crayon_1.5.3                fastmap_1.2.0              
+    ## [15] backports_1.5.1             XVector_0.52.0             
+    ## [17] labeling_0.4.3              promises_1.5.0             
+    ## [19] rmarkdown_2.32              markdown_2.1               
+    ## [21] tzdb_0.5.0                  ragg_1.5.2                 
+    ## [23] xfun_0.62                   litedown_1.0               
+    ## [25] jsonlite_2.0.0              biomformat_1.40.0          
+    ## [27] later_1.4.8                 DelayedArray_0.38.2        
+    ## [29] broom_1.0.13                parallel_4.6.0             
+    ## [31] cluster_2.1.8.3             R6_2.6.1                   
+    ## [33] stringi_1.8.9               car_3.1-5                  
+    ## [35] GenomicRanges_1.64.0        cellranger_1.1.0           
+    ## [37] SummarizedExperiment_1.42.0 Rcpp_1.1.2                 
+    ## [39] Seqinfo_1.2.0               iterators_1.0.14           
+    ## [41] knitr_1.52                  IRanges_2.46.0             
+    ## [43] Matrix_1.7-6                splines_4.6.0              
+    ## [45] timechange_0.4.0            tidyselect_1.2.1           
+    ## [47] rstudioapi_0.19.0           dichromat_2.0-1            
+    ## [49] abind_1.4-8                 yaml_2.3.12                
+    ## [51] websocket_1.4.4             codetools_0.2-20           
+    ## [53] processx_3.9.0              lattice_0.23-1             
+    ## [55] plyr_1.8.9                  Biobase_2.72.0             
+    ## [57] withr_3.0.3                 S7_0.2.2                   
+    ## [59] evaluate_1.0.5              survival_3.8-12            
+    ## [61] xml2_1.6.0                  Biostrings_2.80.2          
+    ## [63] pillar_1.11.1               MatrixGenerics_1.24.0      
+    ## [65] carData_3.0-6               foreach_1.5.2              
+    ## [67] stats4_4.6.0                generics_0.1.4             
+    ## [69] chromote_0.5.1              hms_1.1.4                  
+    ## [71] S4Vectors_0.50.3            scales_1.4.0               
+    ## [73] webshot2_0.1.2              tools_4.6.0                
+    ## [75] data.table_1.18.6.1         ggsignif_0.6.4             
+    ## [77] grid_4.6.0                  ape_5.8-1                  
+    ## [79] crosstalk_1.2.2             nlme_3.1-172               
+    ## [81] Formula_1.2-6               cli_3.6.6                  
+    ## [83] textshaping_1.0.5           S4Arrays_1.12.1            
+    ## [85] viridisLite_0.4.3           gtable_0.3.6               
+    ## [87] rstatix_1.1.0               digest_0.6.39              
+    ## [89] BiocGenerics_0.58.1         SparseArray_1.12.3         
+    ## [91] htmlwidgets_1.6.4           farver_2.1.2               
+    ## [93] multtest_2.68.0             htmltools_0.5.9            
+    ## [95] lifecycle_1.0.5             httr_1.4.9                 
+    ## [97] gridtext_0.1.6              MASS_7.3-66

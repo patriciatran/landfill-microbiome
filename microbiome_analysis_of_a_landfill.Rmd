@@ -1129,3 +1129,9 @@ soil_chemistry_all_samples %>%
 ggsave("Figures/some_biogeochem_data.pdf", width = 11, height = 11, create.dir = TRUE)
 ```
 
+# Session info
+
+```{r session-info}
+
+sessionInfo()
+```
