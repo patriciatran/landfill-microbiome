@@ -3,6 +3,13 @@ title: "Microbiome Analysis of a Landfill"
 author: "Patricia Tran & Damayanti Rodriguez Ramos"
 date: "`r Sys.Date()`"
 output: 
+  github_document:
+    toc: true
+    #toc_float: true
+    #toc_collapsed: true
+    toc_depth: 3
+    number_sections: true
+    #theme: lumen
   html_document:
     toc: true
     toc_float: true
@@ -23,6 +30,25 @@ In this project, we analyze OTUs from 37 landfill sites representing different c
 
 ## Tips:
 Rendering this whole Rmd from a OneDrive folder (or a folder on the cloud does not work very well!) I suggest simply having it locally for example in Documents or Desktop.
+
+## Input data needed
+
+The folder directory is organized this this
+```
+This R script
+Input/
+|--Bacteria/
+|--Fungi/
+|--Archaea/
+Figures/
+|---All the R output figures are saved here
+Tables/
+|---All the R output tables are saved here
+```
+
+The `Input` data are available in Supplementary Materials.
+After all the `Figures/` are done, the folder size will be 75MB. This includes figures for the paper and other exploratory figures that were not used.
+
 
 # Load Libraries and Create Output Directories
 
@@ -1103,29 +1129,3 @@ soil_chemistry_all_samples %>%
 ggsave("Figures/some_biogeochem_data.pdf", width = 11, height = 11, create.dir = TRUE)
 ```
 
-# OTU Co-Occurrence Network Export (Cytoscape)
-
-We don't actually end up using this next analysis.
-
-```{r otu-network}
-bact_otu_table <- bacteria_otu_rel_abund %>%
-  distinct(sample_id, otu, rel_abund) %>%
-  pivot_wider(names_from = otu, values_from = rel_abund, values_fill = 0) %>%
-  column_to_rownames("sample_id")
-
-# Keep only OTUs with non-zero variance across samples
-bact_otu_table <- bact_otu_table[, apply(bact_otu_table, 2, sd) > 0, drop = FALSE]
-
-bact_otu_corr <- cor(bact_otu_table)
-
-links <- as.data.frame(as.table(bact_otu_corr))
-colnames(links) <- c("OTU1", "OTU2", "value")
-
-links_filtered <- links %>%
-  filter(as.character(OTU1) < as.character(OTU2), value > 0.8) %>%
-  mutate(width = value * 20) %>%
-  left_join(bacteria_taxonomy, by = c("OTU1" = "otu"))
-
-# Export edge table for Cytoscape (source: OTU1, target: OTU2, edge attribute: value)
-write.table(links_filtered, "Tables/links_filtered.tsv", sep = "\t", quote = FALSE, row.names = FALSE)
-```
