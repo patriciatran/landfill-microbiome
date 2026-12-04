@@ -70,9 +70,9 @@ The folder directory is organized this this
     Tables/
     |---All the R output tables are saved here
 
-The `Input` data are available in Supplementary Materials. After all the
-`Figures/` are done, the folder size will be 75MB. This includes figures
-for the paper and other exploratory figures that were not used.
+The `Input` data are available on this github repository. After all the
+`Figures/` are generated, the folder size will be 75MB. This includes
+figures for the paper and other exploratory figures that were not used.
 
 # 2 Load Libraries and Create Output Directories
 
