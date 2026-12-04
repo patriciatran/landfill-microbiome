@@ -34,6 +34,8 @@ Patricia Tran & Damayanti Rodriguez Ramos
   (CCA)](#16-canonical-correspondence-analysis-cca)
 - [17 Alpha and Beta Diversity](#17-alpha-and-beta-diversity)
   - [17.1 Construct Phyloseq Objects](#171-construct-phyloseq-objects)
+    - [17.1.1 Bar plot on phyloseq object using
+      MicroViz](#1711-bar-plot-on-phyloseq-object-using-microviz)
   - [17.2 Alpha Diversity](#172-alpha-diversity)
   - [17.3 Statistical Comparisons Across
     Groups](#173-statistical-comparisons-across-groups)
@@ -915,7 +917,7 @@ p_corr_bact_active <- MakeCorrelationPlot(
 ![](microbiome_analysis_of_a_landfill_files/figure-gfm/correlation-heatmaps-1.png)<!-- -->
 
 ``` r
-save_pheatmap_pdf(p_corr_bact_active, "Figures/Heatmap_Corr_Bacteria_Active.pdf")
+save_pheatmap_pdf(p_corr_bact_active, "Figures/Heatmap_Corr_Bacteria_Active.pdf", height = 10)
 
 p_corr_bact_inactive <- MakeCorrelationPlot(
   class_top10_bact[[2]], soil_chemistry_all_samples, bacteria_metadata, "Inactive",
@@ -926,7 +928,7 @@ p_corr_bact_inactive <- MakeCorrelationPlot(
 ![](microbiome_analysis_of_a_landfill_files/figure-gfm/correlation-heatmaps-2.png)<!-- -->
 
 ``` r
-save_pheatmap_pdf(p_corr_bact_inactive, "Figures/Heatmap_Corr_Bacteria_Inactive.pdf")
+save_pheatmap_pdf(p_corr_bact_inactive, "Figures/Heatmap_Corr_Bacteria_Inactive.pdf", height = 10)
 
 # Archaea
 p_corr_arch_active <- MakeCorrelationPlot(
@@ -938,7 +940,7 @@ p_corr_arch_active <- MakeCorrelationPlot(
 ![](microbiome_analysis_of_a_landfill_files/figure-gfm/correlation-heatmaps-3.png)<!-- -->
 
 ``` r
-save_pheatmap_pdf(p_corr_arch_active, "Figures/Heatmap_Corr_Archaea_Active.pdf")
+save_pheatmap_pdf(p_corr_arch_active, "Figures/Heatmap_Corr_Archaea_Active.pdf", height = 10)
 
 p_corr_arch_inactive <- MakeCorrelationPlot(
   class_top10_arch[[2]], soil_chemistry_all_samples, archaea_metadata, "Inactive",
@@ -949,7 +951,7 @@ p_corr_arch_inactive <- MakeCorrelationPlot(
 ![](microbiome_analysis_of_a_landfill_files/figure-gfm/correlation-heatmaps-4.png)<!-- -->
 
 ``` r
-save_pheatmap_pdf(p_corr_arch_inactive, "Figures/Heatmap_Corr_Archaea_Inactive.pdf")
+save_pheatmap_pdf(p_corr_arch_inactive, "Figures/Heatmap_Corr_Archaea_Inactive.pdf", height = 10)
 
 # Fungi
 p_corr_fungi_active <- MakeCorrelationPlot(
@@ -961,7 +963,7 @@ p_corr_fungi_active <- MakeCorrelationPlot(
 ![](microbiome_analysis_of_a_landfill_files/figure-gfm/correlation-heatmaps-5.png)<!-- -->
 
 ``` r
-save_pheatmap_pdf(p_corr_fungi_active, "Figures/Heatmap_Corr_Fungi_Active.pdf")
+save_pheatmap_pdf(p_corr_fungi_active, "Figures/Heatmap_Corr_Fungi_Active.pdf", height = 10)
 
 p_corr_fungi_inactive <- MakeCorrelationPlot(
   class_top10_fungi[[2]], soil_chemistry_all_samples, fungi_metadata, "Inactive",
@@ -972,7 +974,7 @@ p_corr_fungi_inactive <- MakeCorrelationPlot(
 ![](microbiome_analysis_of_a_landfill_files/figure-gfm/correlation-heatmaps-6.png)<!-- -->
 
 ``` r
-save_pheatmap_pdf(p_corr_fungi_inactive, "Figures/Heatmap_Corr_Fungi_Inactive.pdf")
+save_pheatmap_pdf(p_corr_fungi_inactive, "Figures/Heatmap_Corr_Fungi_Inactive.pdf", height = 10)
 
 # The same plots but at the GENUS level for the paper:
 # Bacteria
@@ -985,7 +987,7 @@ p_corr_bact_active_paper <- MakeCorrelationPlot(
 ![](microbiome_analysis_of_a_landfill_files/figure-gfm/correlation-heatmaps-7.png)<!-- -->
 
 ``` r
-save_pheatmap_pdf(p_corr_bact_active_paper, "Figures/Heatmap_Corr_Bact_Active_top5_genus.pdf")
+save_pheatmap_pdf(p_corr_bact_active_paper, "Figures/Heatmap_Corr_Bact_Active_top5_genus.pdf", height = 10)
 
 p_corr_bact_inactive_paper <- MakeCorrelationPlot(
   genus_top5_bact[[2]], soil_chemistry_all_samples, bacteria_metadata, "Inactive",
@@ -996,7 +998,7 @@ p_corr_bact_inactive_paper <- MakeCorrelationPlot(
 ![](microbiome_analysis_of_a_landfill_files/figure-gfm/correlation-heatmaps-8.png)<!-- -->
 
 ``` r
-save_pheatmap_pdf(p_corr_bact_inactive_paper, "Figures/Heatmap_Corr_Bact_Inactive_top5_genus.pdf")
+save_pheatmap_pdf(p_corr_bact_inactive_paper, "Figures/Heatmap_Corr_Bact_Inactive_top5_genus.pdf", height = 10)
 
 # Archaea
 p_corr_arch_active_paper <- MakeCorrelationPlot(
@@ -1008,7 +1010,7 @@ p_corr_arch_active_paper <- MakeCorrelationPlot(
 ![](microbiome_analysis_of_a_landfill_files/figure-gfm/correlation-heatmaps-9.png)<!-- -->
 
 ``` r
-save_pheatmap_pdf(p_corr_arch_active_paper, "Figures/Heatmap_Corr_Arch_Active_top5_genus.pdf")
+save_pheatmap_pdf(p_corr_arch_active_paper, "Figures/Heatmap_Corr_Arch_Active_top5_genus.pdf", height = 10)
 
 p_corr_arch_inactive_paper <- MakeCorrelationPlot(
   genus_top5_arch[[2]], soil_chemistry_all_samples, archaea_metadata, "Inactive",
@@ -1019,7 +1021,7 @@ p_corr_arch_inactive_paper <- MakeCorrelationPlot(
 ![](microbiome_analysis_of_a_landfill_files/figure-gfm/correlation-heatmaps-10.png)<!-- -->
 
 ``` r
-save_pheatmap_pdf(p_corr_arch_inactive_paper, "Figures/Heatmap_Corr_Arch_Inactive_top5_genus.pdf")
+save_pheatmap_pdf(p_corr_arch_inactive_paper, "Figures/Heatmap_Corr_Arch_Inactive_top5_genus.pdf", height = 10)
 
 # Fungi
 p_corr_fungi_active_paper <- MakeCorrelationPlot(
@@ -1031,7 +1033,7 @@ p_corr_fungi_active_paper <- MakeCorrelationPlot(
 ![](microbiome_analysis_of_a_landfill_files/figure-gfm/correlation-heatmaps-11.png)<!-- -->
 
 ``` r
-save_pheatmap_pdf(p_corr_fungi_active_paper, "Figures/Heatmap_Corr_Fungi_Active_top5_genus.pdf")
+save_pheatmap_pdf(p_corr_fungi_active_paper, "Figures/Heatmap_Corr_Fungi_Active_top5_genus.pdf", height = 10)
 
 p_corr_fungi_inactive_paper <- MakeCorrelationPlot(
   genus_top5_fungi[[2]], soil_chemistry_all_samples, fungi_metadata, "Inactive",
@@ -1042,7 +1044,7 @@ p_corr_fungi_inactive_paper <- MakeCorrelationPlot(
 ![](microbiome_analysis_of_a_landfill_files/figure-gfm/correlation-heatmaps-12.png)<!-- -->
 
 ``` r
-save_pheatmap_pdf(p_corr_fungi_inactive_paper, "Figures/Heatmap_Corr_Fungi_Inactive_top5_genus.pdf")
+save_pheatmap_pdf(p_corr_fungi_inactive_paper, "Figures/Heatmap_Corr_Fungi_Inactive_top5_genus.pdf", height = 10)
 
 # arrange them in panels:
 plot_grid(p_corr_bact_active_paper$gtable, p_corr_bact_inactive_paper$gtable,
@@ -1275,6 +1277,48 @@ create_phyloseq_object <- function(otu_counts, taxo_table, metadata_table) {
 phyloseq_bacteria <- create_phyloseq_object(bacteria_otu_counts, bacteria_taxonomy, bacteria_metadata)
 phyloseq_arch     <- create_phyloseq_object(arch_otu_counts, archaea_taxonomy, archaea_metadata)
 phyloseq_fungi    <- create_phyloseq_object(fungi_otu_counts, fungi_taxonomy, fungi_metadata)
+```
+
+### 17.1.1 Bar plot on phyloseq object using MicroViz
+
+``` r
+library(microViz)
+
+plot1 <- tax_fix(phyloseq_bacteria) %>% comp_barplot(
+    tax_level    = "Phylum",
+    n_taxa       = 7,
+    merge_other  = TRUE,
+    bar_width    = 0.85,
+    sample_order = "asis"
+  ) +
+  coord_flip()
+
+
+plot2 <- tax_fix(phyloseq_arch) %>% comp_barplot(
+    tax_level    = "Phylum",
+    n_taxa       = 7,
+    merge_other  = TRUE,
+    bar_width    = 0.85,
+    sample_order = "asis"
+  ) +
+  coord_flip()
+
+plot3 <- tax_fix(phyloseq_fungi) %>% comp_barplot(
+    tax_level    = "Phylum",
+    n_taxa       = 7,
+    merge_other  = TRUE,
+    bar_width    = 0.85,
+    sample_order = "asis"
+  ) +
+  coord_flip()
+
+ggarrange(plot1, plot2, plot3, labels="AUTO", nrow=3)
+```
+
+![](microbiome_analysis_of_a_landfill_files/figure-gfm/microviz-ps-plot-1.png)<!-- -->
+
+``` r
+ggsave("Figures/all_abundance_microviz.pdf", width = 7, height = 12)
 ```
 
 ## 17.2 Alpha Diversity
@@ -1517,64 +1561,47 @@ sessionInfo()
     ## tzcode source: internal
     ## 
     ## attached base packages:
-    ## [1] stats     graphics  grDevices utils     datasets  methods   base     
+    ## [1] stats     graphics  grDevices datasets  utils     methods   base     
     ## 
     ## other attached packages:
-    ##  [1] igraph_2.3.4       phyloseq_1.56.0    ggvenn_0.1.19      ggpubr_1.0.0      
-    ##  [5] ggordiplots_0.4.3  glue_1.8.1         ggrepel_0.9.8      vegan_2.7-6       
-    ##  [9] permute_0.10-0     pheatmap_1.0.13    colorspace_2.1-4   plotly_4.12.1     
-    ## [13] cowplot_1.2.0      RColorBrewer_1.1-3 ggtext_0.2.0       readxl_1.6.0      
-    ## [17] lubridate_1.9.5    forcats_1.0.1      stringr_1.6.0      dplyr_1.2.1       
-    ## [21] purrr_1.2.2        readr_2.2.0        tidyr_1.3.2        tibble_3.3.1      
-    ## [25] ggplot2_4.0.4      tidyverse_2.0.0   
+    ##  [1] microViz_0.13.2    igraph_2.3.4       phyloseq_1.56.0    ggvenn_0.1.19     
+    ##  [5] ggpubr_1.0.0       ggordiplots_0.4.3  glue_1.8.1         ggrepel_0.9.8     
+    ##  [9] vegan_2.7-8        permute_0.10-1     pheatmap_1.0.13    colorspace_2.1-4  
+    ## [13] plotly_4.12.1      cowplot_1.2.0      RColorBrewer_1.1-3 ggtext_0.2.0      
+    ## [17] readxl_1.6.0       lubridate_1.9.5    forcats_1.0.1      stringr_1.6.0     
+    ## [21] dplyr_1.2.1        purrr_1.2.2        readr_2.2.0        tidyr_1.3.2       
+    ## [25] tibble_3.3.1       ggplot2_4.0.5      tidyverse_2.0.0   
     ## 
     ## loaded via a namespace (and not attached):
-    ##  [1] gridExtra_2.3.1             rlang_1.3.0                
-    ##  [3] magrittr_2.0.5              ade4_1.7-24                
-    ##  [5] otel_0.3.0                  matrixStats_1.5.0          
-    ##  [7] compiler_4.6.0              mgcv_1.9-5                 
-    ##  [9] systemfonts_1.3.3           vctrs_0.7.3                
-    ## [11] reshape2_1.4.5              pkgconfig_2.0.3            
-    ## [13] crayon_1.5.3                fastmap_1.2.0              
-    ## [15] backports_1.5.1             XVector_0.52.0             
-    ## [17] labeling_0.4.3              promises_1.5.0             
-    ## [19] rmarkdown_2.32              markdown_2.1               
-    ## [21] tzdb_0.5.0                  ragg_1.5.2                 
-    ## [23] xfun_0.62                   litedown_1.0               
-    ## [25] jsonlite_2.0.0              biomformat_1.40.0          
-    ## [27] later_1.4.8                 DelayedArray_0.38.2        
-    ## [29] broom_1.0.13                parallel_4.6.0             
-    ## [31] cluster_2.1.8.3             R6_2.6.1                   
-    ## [33] stringi_1.8.9               car_3.1-5                  
-    ## [35] GenomicRanges_1.64.0        cellranger_1.1.0           
-    ## [37] SummarizedExperiment_1.42.0 Rcpp_1.1.2                 
-    ## [39] Seqinfo_1.2.0               iterators_1.0.14           
-    ## [41] knitr_1.52                  IRanges_2.46.0             
-    ## [43] Matrix_1.7-6                splines_4.6.0              
-    ## [45] timechange_0.4.0            tidyselect_1.2.1           
-    ## [47] rstudioapi_0.19.0           dichromat_2.0-1            
-    ## [49] abind_1.4-8                 yaml_2.3.12                
-    ## [51] websocket_1.4.4             codetools_0.2-20           
-    ## [53] processx_3.9.0              lattice_0.23-1             
-    ## [55] plyr_1.8.9                  Biobase_2.72.0             
-    ## [57] withr_3.0.3                 S7_0.2.2                   
-    ## [59] evaluate_1.0.5              survival_3.8-12            
-    ## [61] xml2_1.6.0                  Biostrings_2.80.2          
-    ## [63] pillar_1.11.1               MatrixGenerics_1.24.0      
-    ## [65] carData_3.0-6               foreach_1.5.2              
-    ## [67] stats4_4.6.0                generics_0.1.4             
-    ## [69] chromote_0.5.1              hms_1.1.4                  
-    ## [71] S4Vectors_0.50.3            scales_1.4.0               
-    ## [73] webshot2_0.1.2              tools_4.6.0                
-    ## [75] data.table_1.18.6.1         ggsignif_0.6.4             
-    ## [77] grid_4.6.0                  ape_5.8-1                  
-    ## [79] crosstalk_1.2.2             nlme_3.1-172               
-    ## [81] Formula_1.2-6               cli_3.6.6                  
-    ## [83] textshaping_1.0.5           S4Arrays_1.12.1            
-    ## [85] viridisLite_0.4.3           gtable_0.3.6               
-    ## [87] rstatix_1.1.0               digest_0.6.39              
-    ## [89] BiocGenerics_0.58.1         SparseArray_1.12.3         
-    ## [91] htmlwidgets_1.6.4           farver_2.1.2               
-    ## [93] multtest_2.68.0             htmltools_0.5.9            
-    ## [95] lifecycle_1.0.5             httr_1.4.9                 
-    ## [97] gridtext_0.1.6              MASS_7.3-66
+    ##  [1] gridExtra_2.3.1     rlang_1.3.0         magrittr_2.0.5     
+    ##  [4] ade4_1.7-24         otel_0.3.0          compiler_4.6.0     
+    ##  [7] mgcv_1.9-5          systemfonts_1.3.3   vctrs_0.7.3        
+    ## [10] reshape2_1.4.5      pkgconfig_2.0.3     crayon_1.5.3       
+    ## [13] fastmap_1.2.0       backports_1.5.1     XVector_0.52.0     
+    ## [16] labeling_0.4.3      promises_1.5.0      rmarkdown_2.32     
+    ## [19] markdown_2.1        tzdb_0.5.0          ragg_1.5.2         
+    ## [22] xfun_0.63           litedown_1.0        jsonlite_2.0.0     
+    ## [25] biomformat_1.40.0   later_1.4.8         broom_1.0.13       
+    ## [28] parallel_4.6.0      cluster_2.1.8.3     R6_2.6.1           
+    ## [31] stringi_1.8.9       car_3.1-5           cellranger_1.1.0   
+    ## [34] Rcpp_1.1.2          Seqinfo_1.2.0       iterators_1.0.14   
+    ## [37] knitr_1.52          IRanges_2.46.0      Matrix_1.7-6       
+    ## [40] splines_4.6.0       timechange_0.4.0    tidyselect_1.2.1   
+    ## [43] rstudioapi_0.19.0   abind_1.4-8         yaml_2.3.12        
+    ## [46] websocket_1.4.4     codetools_0.2-20    processx_3.10.0    
+    ## [49] lattice_0.23-1      plyr_1.8.9          Biobase_2.72.0     
+    ## [52] withr_3.0.3         S7_1.0.0            Rtsne_0.17         
+    ## [55] evaluate_1.0.5      survival_3.8-12     xml2_1.6.0         
+    ## [58] Biostrings_2.80.2   pillar_1.11.1       BiocManager_1.30.27
+    ## [61] carData_3.0-6       renv_1.3.1          foreach_1.5.2      
+    ## [64] stats4_4.6.0        generics_0.1.4      chromote_0.5.1     
+    ## [67] microbiome_1.34.0   hms_1.1.4           S4Vectors_0.50.3   
+    ## [70] scales_1.4.0        webshot2_0.1.2      tools_4.6.0        
+    ## [73] data.table_1.18.6.1 webshot_0.5.5       ggsignif_0.6.4     
+    ## [76] grid_4.6.0          ape_5.8-1           crosstalk_1.2.2    
+    ## [79] nlme_3.1-172        Formula_1.2-6       cli_3.6.6          
+    ## [82] textshaping_1.0.5   viridisLite_0.4.3   gtable_0.3.6       
+    ## [85] rstatix_1.1.0       digest_0.6.39       BiocGenerics_0.58.1
+    ## [88] htmlwidgets_1.6.4   farver_2.1.2        multtest_2.68.0    
+    ## [91] htmltools_0.5.9     lifecycle_1.0.5     httr_1.4.9         
+    ## [94] gridtext_0.1.6      MASS_7.3-66
