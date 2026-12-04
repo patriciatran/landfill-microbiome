@@ -49,6 +49,10 @@ dir.create("Tables", showWarnings = FALSE, recursive = TRUE)
 
 # Load Metadata
 
+The input files are under in Input folder. Because of the larger size of these, they are not uploaded to GitHub, but are available as Supplementary files. 
+
+This chunk of code also generates a simple heatmap showing whether fungi, archaea or bacteria data is available for the samples. While most samples have all three, certain samples may not have any fungi or archea data available.
+
 ```{r load-metadata, fig.fullwidth=TRUE}
 bacteria_metadata <- read.csv("Input/Bacteria/Bacteria_metadata.withenvironmentalforcca.csv") %>%
   dplyr::select(sample_id, WellName, Depth, Years, Sites) %>%
@@ -116,6 +120,8 @@ ggsave("Figures/sample.description.by.depth.sampleid.pdf", width = 6, height = 1
 
 # Load OTU Count Tables
 
+The OTU data was previously generated using mothur. Please refer to the Methods section of the paper for more details. This section loads the OTU tables into R.
+
 ## Bacteria
 
 ```{r load-counts-bact, fig.fullwidth=TRUE}
@@ -146,6 +152,8 @@ fungi_otu_counts <- read.table("Input/Fungi/stability.trim.contigs.unique.preclu
 ```
 
 # Load Taxonomy Tables
+
+The taxonomy tables, also previously generated, are loaded onto R.
 
 ```{r load-taxonomy, fig.fullwidth=TRUE}
 read_mothur_taxonomy <- function(filepath) {
@@ -183,6 +191,8 @@ fungi_otu_counts    <- fungi_otu_counts %>% filter(sample_id != "1441")
 
 # Define Factor Ordering and Color Palettes
 
+To ensure consistency in the plots and because we want to organize the wells in a specific order, we create an R list here. 
+
 ```{r factor-levels-colors, fig.fullwidth=TRUE}
 well_levels <- c("Control", "Surface", "GW143", "GW144", "GW53", "GW54", "Leachate")
 
@@ -213,6 +223,8 @@ color3 <- c(color2, color)
 
 # Compute Relative Abundance Tables
 
+This chunk of code converts the raw abundance data into relative abundances. It also adds columns for the metadata, and organize them in a specific order as per the previous section, using those R levels.
+
 ```{r rel-abund, fig.fullwidth=TRUE}
 build_rel_abund_table <- function(metadata_df, counts_df, taxonomy_df) {
   inner_join(metadata_df, counts_df, by = "sample_id") %>%
@@ -238,6 +250,8 @@ fungi_otu_rel_abund    <- build_rel_abund_table(fungi_metadata, fungi_otu_counts
 
 # Plot Phyla by Depth (Boxplots)
 
+We tried to plot a few boxplots for exploratory analysis. The first one is just for one well (GW143) for all bacteria (since there are too many wells + taxa to plot), and the others are for archaea and fungi (all wells).
+
 ```{r phylum-depth-boxplots, fig.fullwidth=TRUE}
 ggplot(bacteria_otu_rel_abund %>% filter(WellName == "GW143", level == "phylum"),
        aes(x = Depth, y = rel_abund)) +
@@ -259,6 +273,8 @@ ggplot(fungi_otu_rel_abund %>% filter(level == "phylum"),
 ```
 
 # Community Bar Plots of All Phyla
+
+We turned out plotting code into a function so that we can reuse it. There are two plotting functions: the first is a stacked bar plot (`make_community_bar`) and the other is a bar plot showing the total count per sample (`make_total_count_bar`). This is because comparing relative abundances across samples can be hard to interpret if the samples have drastically different raw counts. We also stacked those two plots on top of each other so it would all be in one single figure.
 
 ```{r community-barplots, fig.fullwidth=TRUE}
 make_community_bar <- function(rel_abund_df, y_label) {
@@ -309,6 +325,8 @@ plot_grid(bar_plot_panel_fungi, whole_community_plot_fungi, ncol = 1, rel_height
 
 # Mean Relative Abundance by Phylum
 
+This is the mean relative abundance by phylum by sample. 
+
 ```{r mean-rel-abund, fig.fullwidth=TRUE}
 plot_mean_rel_abund_phylum <- function(otu_rel_abund_df) {
   otu_rel_abund_df %>%
@@ -341,6 +359,12 @@ plot_mean_rel_abund_phylum(fungi_otu_rel_abund)
 ```
 
 # OTU Count Diagnostics and Richness
+
+This some further data exploration. We're plotting the samples that are non-zeros counts, or that have greather than 10 counts. We wanted to know if there is a linear relationship between the non-zeros samples and if they have more than 10 counts.
+
+There is somewhat of a linear relationship in the bacteria and fungi data, but not in the fungi dataset.
+
+We also have stacked bar plot + bar plot combo like for the subsection `Community Bar Plots of All Phyla`, but this time the bar plot shows the taxa richness (how many DIFFERENT taxa we have). Previously it was showing the counts (which could be many of the same taxa). In other words, if the bar for a given sample has fewer colors = lower taxa richness ; if it has many colors = right richness.
 
 ```{r otu-richness, fig.fullwidth=TRUE}
 plot_otu_nonzero_scatter <- function(counts_df) {
@@ -383,6 +407,7 @@ bar_plot_panel_OTU_richness_arch  <- bar_plot_panel_OTU_richness(arch_otu_counts
 bar_plot_panel_OTU_richness_fungi <- bar_plot_panel_OTU_richness(fungi_otu_counts)
 
 barplot_richness_bact <- plot_grid(bar_plot_panel_OTU_richness_bact, whole_community_plot_bacteria, ncol = 1, rel_heights = c(1, 3))
+
 ggsave(plot = barplot_richness_bact, filename = "Figures/BarPlot_Richness_Bact.pdf", width = 11, height = 8.5, create.dir = TRUE)
 
 barplot_richness_arch <- plot_grid(bar_plot_panel_OTU_richness_arch, whole_community_plot_arch, ncol = 1, rel_heights = c(1, 3))
@@ -393,6 +418,11 @@ ggsave(plot = barplot_richness_fungi, filename = "Figures/BarPlot_Richness_Fungi
 ```
 
 # Extract and Plot Top Taxa
+
+Sometimes, plotting all the taxas can be overwhelming for data visualization. We explored the option to get a certain % of top taxa. Because we want to try out how different choices in % would affect the plots, we turned that into a function called `getTopTaxaTable`.
+
+Then we also plot all the options.
+
 
 ```{r top-taxa-functions, fig.fullwidth=TRUE}
 getTopTaxaTable <- function(df, df_rel, n, taxonomic_level, taxonomy_table, metadata_table) {
@@ -536,75 +566,15 @@ ggsave(plot = p_genus_top20_fungi_5, filename = "Figures/PlottingOTU_genus_top20
 
 # Heatmaps: Correlation Between Taxa and Environmental Variables
 
+We collected a number of soil chemistry data. We want to know if the taxa were correlated with the environmental variables. We created the function `MakeCorrelationPlot` to do that -- but accounted for a few things. First, we can only make a correlation if there is at least 3 samples in it, and we don't want to do a correlation if there were no samples associated with the soil chemistry data on a given day. 
+
+The ggplot save heatmap function is distinct from the main MakeCorrelationPlot function because rendering it (knitting in Rmarkdown) was giving us issues.
+
 ```{r correlation-heatmaps, fig.fullwidth=TRUE}
 soil_chemistry_all_samples <- read_excel("Input/Bacteria/soil_chemistry_updated_v2.xlsx", na = "NA") %>%
   mutate(sample_id = as.character(sample_id)) %>%
   group_by(sample_id) %>%
   summarise(across(everything(), ~ first(na.omit(.x))), .groups = "drop")
-
-MakeCorrelationPlot <- function(species_matrix, environmental_matrix, metadata, type, my_title) {
-  samples_to_keep <- metadata %>%
-    filter(Sites == type) %>%
-    pull(sample_id) %>%
-    as.character()
-
-  sp_wide <- species_matrix %>%
-    mutate(sample_id = as.character(sample_id)) %>%
-    filter(sample_id %in% samples_to_keep) %>%
-    group_by(sample_id, taxon) %>%
-    summarize(total_rel_abund = sum(rel_abund), .groups = "drop") %>%
-    pivot_wider(names_from = taxon, values_from = total_rel_abund, values_fill = 0) %>%
-    column_to_rownames("sample_id")
-
-  env_wide <- environmental_matrix %>%
-    mutate(sample_id = as.character(sample_id)) %>%
-    filter(sample_id %in% samples_to_keep) %>%
-    column_to_rownames("sample_id") %>%
-    mutate(Depth = suppressWarnings(as.numeric(as.character(Depth)))) %>%
-    select(where(~ is.numeric(.x) && sum(!is.na(.x)) > round(length(.x) / 2) && sd(.x, na.rm = TRUE) > 0))
-
-  # Align samples strictly present in both matrices
-  common_samples <- intersect(rownames(sp_wide), rownames(env_wide))
-  sp_wide  <- sp_wide[common_samples, , drop = FALSE]
-  env_wide <- env_wide[common_samples, , drop = FALSE]
-
-  taxon_list <- colnames(sp_wide)
-  envr_list  <- colnames(env_wide)
-
-  cor_results <- expand_grid(taxon = taxon_list, envr_var = envr_list) %>%
-    rowwise() %>%
-    mutate(
-      test_res = list({
-        x <- as.numeric(sp_wide[[taxon]])
-        y <- as.numeric(env_wide[[envr_var]])
-        valid <- complete.cases(x, y)
-        if (sum(valid) >= 3 && sd(x[valid]) > 0 && sd(y[valid]) > 0) {
-          ct <- cor.test(x[valid], y[valid])
-          tibble(R = unname(ct$estimate), p_value = ct$p.value)
-        } else {
-          tibble(R = NA_real_, p_value = NA_real_)
-        }
-      })
-    ) %>%
-    unnest(test_res) %>%
-    ungroup() %>%
-    mutate(
-      p_value_adjusted = p.adjust(p_value, method = "BH"),
-      significant      = ifelse(!is.na(p_value_adjusted) & p_value_adjusted <= 0.05, "*", "")
-    )
-
-  data_heatmap <- cor_results %>%
-    select(taxon, envr_var, R) %>%
-    pivot_wider(names_from = envr_var, values_from = R, values_fill = 0) %>%
-    column_to_rownames("taxon")
-
-  data_labels <- cor_results %>%
-    select(taxon, envr_var, significant) %>%
-    pivot_wider(names_from = envr_var, values_from = significant, values_fill = "") %>%
-    column_to_rownames("taxon")
-
-  pheatmap(data_heatmap, display_numbers = data_labels, main = my_title)
-}
 
 MakeCorrelationPlot <- function(species_matrix, environmental_matrix, metadata, type, my_title) {
   samples_to_keep <- metadata %>%
@@ -696,25 +666,6 @@ MakeCorrelationPlot <- function(species_matrix, environmental_matrix, metadata, 
   )
 }
 
-# MakeCorrelationPlot(class_top10_bact[[2]], soil_chemistry_all_samples, bacteria_metadata, "Active",
-#                     "Bacteria & environmental parameters in active landfill sites")
-# 
-# MakeCorrelationPlot(class_top10_bact[[2]], soil_chemistry_all_samples, bacteria_metadata, "Inactive",
-#                     "Bacteria & environmental parameters in inactive landfill sites")
-# 
-# MakeCorrelationPlot(class_top10_arch[[2]], soil_chemistry_all_samples, archaea_metadata, "Active",
-#                     "Archaea & environmental parameters in active landfill sites")
-# 
-# MakeCorrelationPlot(class_top10_arch[[2]], soil_chemistry_all_samples, archaea_metadata, "Inactive",
-#                     "Archaea & environmental parameters in inactive landfill sites")
-# 
-# MakeCorrelationPlot(class_top10_fungi[[2]], soil_chemistry_all_samples, fungi_metadata, "Active",
-#                     "Fungi & environmental parameters in active landfill sites")
-# 
-# MakeCorrelationPlot(class_top10_fungi[[2]], soil_chemistry_all_samples, fungi_metadata, "Inactive",
-#                     "Fungi & environmental parameters in inactive landfill sites")
-
-
 save_pheatmap_pdf <- function(pheatmap_obj, filename, width = 12, height = 8) {
   if (!is.null(pheatmap_obj)) {
     ggsave(
@@ -769,6 +720,8 @@ save_pheatmap_pdf(p_corr_fungi_inactive, "Figures/Heatmap_Corr_Fungi_Inactive.pd
 
 # Venn Diagrams Across Wells
 
+Here, we wanted to know if OTUs overlapped between wells. We selected a few target wells that were scientifically relevant: GW143, GW144, GW53 and GW54.
+
 ```{r venn-diagrams, fig.fullwidth=TRUE}
 MakeVennPlot <- function(otu_rel_abund_table) {
   wells_target <- c("GW143", "GW144", "GW53", "GW54")
@@ -797,6 +750,8 @@ ggsave("Figures/VennDiagram_All.pdf", width = 11, height = 7, create.dir = TRUE)
 ```
 
 # Canonical Correspondence Analysis (CCA)
+
+A CCA is a ordination methods that allows us to correlative multiple environmental data (environmental matrix) with a species (otu) abundance table. 
 
 ```{r cca-analysis, fig.fullwidth=TRUE}
 MakeCCAPlot <- function(my_matrix, environmental_matrix, my_metadata) {
@@ -895,6 +850,8 @@ MakeCCAPlot(genus_top20_fungi, soil_chemistry_all_samples, fungi_metadata)
 
 # Alpha and Beta Diversity
 
+We will just use the premade alpha and beta diversity functions that can be run on a phyloseq (aka PS) object. We created a function `create_phyloseq_object` that takes in a otu table (fungi, bact, arch), the taxonomy table, and the metadata table to create the PS object. We now have 3 PS object.
+
 ## Construct Phyloseq Objects
 
 ```{r phyloseq-objects, fig.fullwidth=TRUE}
@@ -929,6 +886,8 @@ phyloseq_fungi    <- create_phyloseq_object(fungi_otu_counts, fungi_taxonomy, fu
 ```
 
 ## Alpha Diversity
+
+We use the function `plot_richness` from the phyloseq package to do this directly.
 
 ```{r alpha-diversity, fig.fullwidth=TRUE}
 plot_richness(phyloseq_bacteria, nrow = 3)
@@ -975,6 +934,8 @@ PlotAlphaDiv(phyloseq_bacteria, phyloseq_arch, phyloseq_fungi, "Depth", "Chao1")
 
 ## Statistical Comparisons Across Groups
 
+We compared the alpha-diversities between the samples to see which ones were significantly different.
+
 ```{r alpha-comparisons, fig.fullwidth=TRUE}
 PlotDiversity_Compare <- function(phyloseq_object, my_group, my_index) {
   div.index <- vegan::diversity(t(as(otu_table(phyloseq_object), "matrix")), index = my_index)
@@ -1015,6 +976,8 @@ ggsave("Figures/Diversity_Alpha_Shannon_Depth_all_with_stats.pdf", width = 11, h
 ```
 
 ## Beta Diversity (Bray-Curtis NMDS)
+
+We did a similar function for the meta diversities.
 
 ```{r beta-diversity-nmds, fig.fullwidth=TRUE}
 MakeOrdinationPlotsNMDS <- function(phyloseq_object) {
@@ -1063,6 +1026,8 @@ MakeOrdinationPlotsNMDS(phyloseq_fungi)
 
 # Soil Biogeochemistry Plots
 
+This is simply summarizing the soil chemistry data for all the samples to get an overview.
+
 ```{r soil-biogeochem, fig.fullwidth=TRUE}
 soil_chemistry_all_samples %>%
   left_join(bacteria_metadata %>% mutate(sample_id = as.character(sample_id)), by = "sample_id") %>%
@@ -1079,6 +1044,8 @@ ggsave("Figures/some_biogeochem_data.pdf", width = 11, height = 11, create.dir =
 ```
 
 # OTU Co-Occurrence Network Export (Cytoscape)
+
+We don't actually end up using this next analysis.
 
 ```{r otu-network}
 bact_otu_table <- bacteria_otu_rel_abund %>%
