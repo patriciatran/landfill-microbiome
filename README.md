@@ -16,7 +16,7 @@ Running the Rmd file will automatically generate two files: the Md file and the 
 
 # Notes
 
-Code authored by: Patricia Tran and Damanyanti Rodriguez Ramos
+Code authored by: Patricia Tran and Damayanti Rodriguez Ramos
 
 Lab: Erica Majumder, Department of Bacteriology, University of Wisconsin-Madison
 
