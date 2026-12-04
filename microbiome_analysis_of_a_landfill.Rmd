@@ -465,6 +465,16 @@ genus_top20_bact  <- getTopTaxaTable(bacteria_otu_counts, bacteria_otu_rel_abund
 genus_top20_arch  <- getTopTaxaTable(arch_otu_counts, arch_otu_rel_abund, 20, "genus", archaea_taxonomy, archaea_metadata)
 genus_top20_fungi <- getTopTaxaTable(fungi_otu_counts, fungi_otu_rel_abund, 20, "genus", fungi_taxonomy, fungi_metadata)
 
+# Genus top 5 for the paper:
+genus_top5_fungi <- getTopTaxaTable(fungi_otu_counts, fungi_otu_rel_abund, 5, "genus", fungi_taxonomy, fungi_metadata)
+genus_top5_bact  <- getTopTaxaTable(bacteria_otu_counts, bacteria_otu_rel_abund, 5, "genus", bacteria_taxonomy, bacteria_metadata)
+genus_top5_arch   <- getTopTaxaTable(arch_otu_counts, arch_otu_rel_abund, 5, "genus", archaea_taxonomy, archaea_metadata)
+
+# Count how many unique taxon for each group
+length(unique(genus_top5_bact[[2]]$taxon))
+length(unique(genus_top5_arch[[2]]$taxon))
+length(unique(genus_top5_fungi[[2]]$taxon))
+
 PlottingOTUS <- function(top_phyla_table, percent_threshold, horizontal = FALSE) {
   taxa_df     <- top_phyla_table[[2]]
   thresh_prop <- percent_threshold / 100
@@ -640,8 +650,8 @@ MakeCorrelationPlot <- function(species_matrix, environmental_matrix, metadata, 
     column_to_rownames("taxon") %>%
     as.matrix()
 
-  valid_rows <- rowSums(is.finite(data_heatmap)) > 0
-  valid_cols <- colSums(is.finite(data_heatmap)) > 0
+  valid_rows <- rowSums(is.finite(data_heatmap)) >= 0
+  valid_cols <- colSums(is.finite(data_heatmap)) >= 0
 
   data_heatmap <- data_heatmap[valid_rows, valid_cols, drop = FALSE]
   data_labels  <- data_labels[valid_rows, valid_cols, drop = FALSE]
@@ -716,6 +726,56 @@ p_corr_fungi_inactive <- MakeCorrelationPlot(
   "Fungi & environmental parameters in inactive landfill sites"
 )
 save_pheatmap_pdf(p_corr_fungi_inactive, "Figures/Heatmap_Corr_Fungi_Inactive.pdf")
+
+# The same plots but at the GENUS level for the paper:
+# Bacteria
+p_corr_bact_active_paper <- MakeCorrelationPlot(
+  genus_top5_bact[[2]], soil_chemistry_all_samples, bacteria_metadata, "Active",
+  "Bact, genus, top 5%,\n & environmental parameters in active landfill sites"
+)
+save_pheatmap_pdf(p_corr_bact_active_paper, "Figures/Heatmap_Corr_Bact_Active_top5_genus.pdf")
+
+p_corr_bact_inactive_paper <- MakeCorrelationPlot(
+  genus_top5_bact[[2]], soil_chemistry_all_samples, bacteria_metadata, "Inactive",
+  "Bact, genus, top 5%,\n & environmental parameters in active landfill sites"
+)
+save_pheatmap_pdf(p_corr_bact_inactive_paper, "Figures/Heatmap_Corr_Bact_Inactive_top5_genus.pdf")
+
+# Archaea
+p_corr_arch_active_paper <- MakeCorrelationPlot(
+  genus_top5_arch[[2]], soil_chemistry_all_samples, archaea_metadata, "Active",
+  "Archea, genus, top 5%,\n & environmental parameters in active landfill sites"
+)
+save_pheatmap_pdf(p_corr_arch_active_paper, "Figures/Heatmap_Corr_Arch_Active_top5_genus.pdf")
+
+p_corr_arch_inactive_paper <- MakeCorrelationPlot(
+  genus_top5_arch[[2]], soil_chemistry_all_samples, archaea_metadata, "Inactive",
+  "Archea, genus, top 5%,\n & environmental parameters in inactive landfill sites"
+)
+
+save_pheatmap_pdf(p_corr_arch_inactive_paper, "Figures/Heatmap_Corr_Arch_Inactive_top5_genus.pdf")
+
+# Fungi
+p_corr_fungi_active_paper <- MakeCorrelationPlot(
+  genus_top5_fungi[[2]], soil_chemistry_all_samples, fungi_metadata, "Active",
+  "Fungi, genus, top 5%,\n & environmental parameters in active landfill sites"
+)
+save_pheatmap_pdf(p_corr_fungi_active_paper, "Figures/Heatmap_Corr_Fungi_Active_top5_genus.pdf")
+
+p_corr_fungi_inactive_paper <- MakeCorrelationPlot(
+  genus_top5_fungi[[2]], soil_chemistry_all_samples, fungi_metadata, "Inactive",
+  "Fungi, genus, top 5%,\n & environmental parameters in inactive landfill sites"
+)
+save_pheatmap_pdf(p_corr_fungi_inactive_paper, "Figures/Heatmap_Corr_Fungi_Inactive_top5_genus.pdf")
+
+# arrange them in panels:
+plot_grid(p_corr_bact_active_paper$gtable, p_corr_bact_inactive_paper$gtable,
+          p_corr_arch_active_paper$gtable, p_corr_arch_inactive_paper$gtable,
+          p_corr_fungi_active$gtable, p_corr_fungi_inactive_paper$gtable,
+          nrow = 3)
+
+#ggsave("Figures/Heatmap_Corr_for_Paper_All_Top5_Genus.pdf", width = 10, height = 11)
+
 ```
 
 # Venn Diagrams Across Wells
