@@ -970,6 +970,19 @@ create_phyloseq_object <- function(otu_counts, taxo_table, metadata_table) {
 phyloseq_bacteria <- create_phyloseq_object(bacteria_otu_counts, bacteria_taxonomy, bacteria_metadata)
 phyloseq_arch     <- create_phyloseq_object(arch_otu_counts, archaea_taxonomy, archaea_metadata)
 phyloseq_fungi    <- create_phyloseq_object(fungi_otu_counts, fungi_taxonomy, fungi_metadata)
+
+## Remake the phyloseq object, but name the Sites Inactive --> Closed instead
+bacteria_metadata <- bacteria_metadata %>% mutate(Sites = ifelse(Sites == "Inactive", "Closed", Sites))
+
+archaea_metadata <- archaea_metadata %>% mutate(Sites = ifelse(Sites == "Inactive", "Closed", Sites))
+
+fungi_metadata <- fungi_metadata %>% mutate(Sites = ifelse(Sites == "Inactive", "Closed", Sites))
+
+
+phyloseq_bacteria <- create_phyloseq_object(bacteria_otu_counts, bacteria_taxonomy, bacteria_metadata)
+phyloseq_arch     <- create_phyloseq_object(arch_otu_counts, archaea_taxonomy, archaea_metadata)
+phyloseq_fungi    <- create_phyloseq_object(fungi_otu_counts, fungi_taxonomy, fungi_metadata)
+
 ```
 
 ### Bar plot on phyloseq object using MicroViz
@@ -1091,14 +1104,36 @@ Plot2 <- PlotDiversity_Compare(phyloseq_arch, "WellName", "shannon") + ggtitle("
 Plot3 <- PlotDiversity_Compare(phyloseq_fungi, "WellName", "shannon") + ggtitle("Fungi")
 
 ggarrange(Plot1, Plot2, Plot3, labels = c("A", "B", "C"), common.legend = TRUE)
-ggsave("Figures/Diversity_Alpha_Shannon_WellName_all_with_stats.pdf", width = 11, height = 8, create.dir = TRUE)
+ggsave("Figures/Diversity_Alpha_Shannon_WellName_all_with_stats.pdf", width = 11, height = 6, create.dir = TRUE)
 
 Plot1 <- PlotDiversity_Compare(phyloseq_bacteria, "Depth", "shannon") + ggtitle("Bacteria")
 Plot2 <- PlotDiversity_Compare(phyloseq_arch, "Depth", "shannon") + ggtitle("Archaea")
 Plot3 <- PlotDiversity_Compare(phyloseq_fungi, "Depth", "shannon") + ggtitle("Fungi")
 
 ggarrange(Plot1, Plot2, Plot3, labels = c("A", "B", "C"), common.legend = TRUE)
-ggsave("Figures/Diversity_Alpha_Shannon_Depth_all_with_stats.pdf", width = 11, height = 8, create.dir = TRUE)
+ggsave("Figures/Diversity_Alpha_Shannon_Depth_all_with_stats.pdf", width = 11, height = 6, create.dir = TRUE)
+
+# Between sites:
+
+
+Plot1 <- PlotDiversity_Compare(phyloseq_bacteria, "Sites", "shannon") + ggtitle("Bacteria") + theme(axis.text = element_text(size=12),axis.title = element_text(size=14))+
+  ylab("Shannon diversity index")
+Plot1
+
+Plot2 <- PlotDiversity_Compare(phyloseq_arch, "Sites", "shannon") + ggtitle("Archaea") + theme(axis.text = element_text(size=12),axis.title = element_text(size=14))+
+  ylab("Shannon diversity index")
+Plot2
+
+Plot3 <- PlotDiversity_Compare(phyloseq_fungi, "Sites", "shannon") + ggtitle("Fungi") + theme(axis.text = element_text(size=12), axis.title = element_text(size=14))+
+  ylab("Shannon diversity index")
+Plot3
+
+ggarrange(Plot1, Plot2, Plot3, labels = c("A", "B", "C"), common.legend = TRUE, nrow=1)+
+  theme(axis.text = element_text(size=12))
+
+ggsave("Figures/Diversity_Alpha_Shannon_Sites_all_with_stats.pdf", width = 12, height = 5, create.dir = TRUE)
+
+
 ```
 
 ## Beta Diversity (Bray-Curtis NMDS)
@@ -1120,16 +1155,29 @@ MakeOrdinationPlotsNMDS <- function(phyloseq_object) {
 
   BC.nmds.point <- left_join(BC.nmds.point, metadata.df, by = "sample")
 
-  p_nmds <- ggplot(BC.nmds.point, aes(x = MDS1, y = MDS2, col = Depth, shape = Sites)) +
+  # p_nmds <- ggplot(BC.nmds.point, aes(x = MDS1, y = MDS2, col = Depth, shape = Sites)) +
+  #   geom_point(size = 5) +
+  #   ggtitle("Bray-Curtis NMDS") +
+  #   scale_shape_manual(values = c(
+  #     "Active" = 19, "Closed" = 1, "Surface" = 24, "Leachate" = 15, "Control" = 7
+  #   )) +
+  #   scale_color_manual(values = c(
+  #     "3" = "#CFD8F8", "10" = "#AEBEF6", "20" = "#95ABF6", "30" = "#7C97F3",
+  #     "40" = "#6686F2", "50" = "#4A70F3", "60" = "#345FF3", "70" = "#194AF4",
+  #     "80" = "#0932C0", "90" = "#06207D", "Control" = "red", "Leachate" = "green"
+  #   )) +
+  #   theme_classic()
+  
+  # The colors will be WellNames instead
+  p_nmds <- ggplot(BC.nmds.point, aes(x = MDS1, y = MDS2, col = Depth, shape = WellName)) +
     geom_point(size = 5) +
     ggtitle("Bray-Curtis NMDS") +
     scale_shape_manual(values = c(
-      "Active" = 19, "Inactive" = 1, "Surface" = 24, "Leachate" = 15, "Control" = 7
+      "Active" = 19, "Closed" = 1, "Surface" = 24, "Leachate" = 15, "Control" = 7
     )) +
     scale_color_manual(values = c(
-      "3" = "#CFD8F8", "10" = "#AEBEF6", "20" = "#95ABF6", "30" = "#7C97F3",
-      "40" = "#6686F2", "50" = "#4A70F3", "60" = "#345FF3", "70" = "#194AF4",
-      "80" = "#0932C0", "90" = "#06207D", "Control" = "red", "Leachate" = "green"
+       "Control" = "red", "Leachate" = "green", Surface = "pink2",
+       "GW144"="orange","GW144"="darkgreen","GW53"="skyblue2","GW54"="blue"
     )) +
     theme_classic()
 
