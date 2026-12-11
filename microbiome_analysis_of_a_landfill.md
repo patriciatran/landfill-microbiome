@@ -1,7 +1,7 @@
 Microbiome Analysis of a Landfill
 ================
 Patricia Tran & Damayanti Rodriguez Ramos
-2026-12-04
+2026-12-11
 
 - [1 About This Project](#1-about-this-project)
   - [1.1 Tips:](#11-tips)
@@ -39,8 +39,10 @@ Patricia Tran & Damayanti Rodriguez Ramos
   - [17.2 Alpha Diversity](#172-alpha-diversity)
   - [17.3 Statistical Comparisons Across
     Groups](#173-statistical-comparisons-across-groups)
-  - [17.4 Beta Diversity (Bray-Curtis
-    NMDS)](#174-beta-diversity-bray-curtis-nmds)
+  - [17.4 Shannon Diversity index
+    all:](#174-shannon-diversity-index-all)
+  - [17.5 Beta Diversity (Bray-Curtis
+    NMDS)](#175-beta-diversity-bray-curtis-nmds)
 - [18 Soil Biogeochemistry Plots](#18-soil-biogeochemistry-plots)
 - [19 Session info](#19-session-info)
 
@@ -114,18 +116,23 @@ data available.
 ``` r
 bacteria_metadata <- read.csv("Input/Bacteria/Bacteria_metadata.withenvironmentalforcca.csv") %>%
   dplyr::select(sample_id, WellName, Depth, Years, Sites) %>%
-  mutate(origin = "Bacteria_metadata", Depth = as.factor(Depth))
+  mutate(origin = "Bacteria_metadata", Depth = as.factor(Depth),
+         Sites = ifelse(Sites == "Inactive","Closed",Sites))
 
 archaea_metadata <- read.csv("Input/Archaea/Archaea_metadata.withenvironmental.csv") %>%
   dplyr::select(sample_id = sample, WellName, Depth, Years, Sites) %>%
-  mutate(origin = "Archaea_metadata", Depth = as.factor(Depth))
+  mutate(origin = "Bacteria_metadata", Depth = as.factor(Depth),
+         Sites = ifelse(Sites == "Inactive","Closed",Sites))
 
 fungi_metadata <- read.csv("Input/Fungi/Fungi_metadata.withenvironmentalforcca.csv") %>%
   dplyr::select(sample_id, WellName, Depth, Years, Sites) %>%
-  mutate(origin = "Fungi_metadata", Depth = as.factor(Depth))
+  mutate(origin = "Bacteria_metadata", Depth = as.factor(Depth),
+         Sites = ifelse(Sites == "Inactive","Closed",Sites))
 
 metadata_all <- full_join(bacteria_metadata, archaea_metadata) %>%
   full_join(fungi_metadata)
+
+metadata_all <- metadata_all %>% mutate(Sites = ifelse(Sites == "Inactive","Closed",Sites))
 
 write.table(metadata_all, "Tables/metadata_sample_all.tsv", sep = "\t", quote = FALSE, row.names = FALSE)
 
@@ -270,7 +277,7 @@ wells in a specific order, we create an R list here.
 ``` r
 well_levels <- c("Control", "Surface", "GW143", "GW144", "GW53", "GW54", "Leachate")
 
-sites_levels <- c("Control", "Surface", "Active", "Inactive", "Leachate")
+sites_levels <- c("Control", "Surface", "Active", "Closed", "Leachate")
 
 depth_levels <- c("Control", "3", "10", "20", "30", "40", "50", "60", "70", "80", "90", "Leachate")
 
@@ -919,16 +926,16 @@ p_corr_bact_active <- MakeCorrelationPlot(
 ``` r
 save_pheatmap_pdf(p_corr_bact_active, "Figures/Heatmap_Corr_Bacteria_Active.pdf", height = 10)
 
-p_corr_bact_inactive <- MakeCorrelationPlot(
-  class_top10_bact[[2]], soil_chemistry_all_samples, bacteria_metadata, "Inactive",
-  "Bacteria & environmental parameters in inactive landfill sites"
+p_corr_bact_closed <- MakeCorrelationPlot(
+  class_top10_bact[[2]], soil_chemistry_all_samples, bacteria_metadata, "Closed",
+  "Bacteria & environmental parameters in closed landfill sites"
 )
 ```
 
 ![](microbiome_analysis_of_a_landfill_files/figure-gfm/correlation-heatmaps-2.png)<!-- -->
 
 ``` r
-save_pheatmap_pdf(p_corr_bact_inactive, "Figures/Heatmap_Corr_Bacteria_Inactive.pdf", height = 10)
+save_pheatmap_pdf(p_corr_bact_closed, "Figures/Heatmap_Corr_Bacteria_Closed.pdf", height = 10)
 
 # Archaea
 p_corr_arch_active <- MakeCorrelationPlot(
@@ -942,16 +949,16 @@ p_corr_arch_active <- MakeCorrelationPlot(
 ``` r
 save_pheatmap_pdf(p_corr_arch_active, "Figures/Heatmap_Corr_Archaea_Active.pdf", height = 10)
 
-p_corr_arch_inactive <- MakeCorrelationPlot(
-  class_top10_arch[[2]], soil_chemistry_all_samples, archaea_metadata, "Inactive",
-  "Archaea & environmental parameters in inactive landfill sites"
+p_corr_arch_closed <- MakeCorrelationPlot(
+  class_top10_arch[[2]], soil_chemistry_all_samples, archaea_metadata, "Closed",
+  "Archaea & environmental parameters in closed landfill sites"
 )
 ```
 
 ![](microbiome_analysis_of_a_landfill_files/figure-gfm/correlation-heatmaps-4.png)<!-- -->
 
 ``` r
-save_pheatmap_pdf(p_corr_arch_inactive, "Figures/Heatmap_Corr_Archaea_Inactive.pdf", height = 10)
+save_pheatmap_pdf(p_corr_arch_closed, "Figures/Heatmap_Corr_Archaea_Closed.pdf", height = 10)
 
 # Fungi
 p_corr_fungi_active <- MakeCorrelationPlot(
@@ -965,16 +972,16 @@ p_corr_fungi_active <- MakeCorrelationPlot(
 ``` r
 save_pheatmap_pdf(p_corr_fungi_active, "Figures/Heatmap_Corr_Fungi_Active.pdf", height = 10)
 
-p_corr_fungi_inactive <- MakeCorrelationPlot(
-  class_top10_fungi[[2]], soil_chemistry_all_samples, fungi_metadata, "Inactive",
-  "Fungi & environmental parameters in inactive landfill sites"
+p_corr_fungi_closed <- MakeCorrelationPlot(
+  class_top10_fungi[[2]], soil_chemistry_all_samples, fungi_metadata, "Closed",
+  "Fungi & environmental parameters in closed landfill sites"
 )
 ```
 
 ![](microbiome_analysis_of_a_landfill_files/figure-gfm/correlation-heatmaps-6.png)<!-- -->
 
 ``` r
-save_pheatmap_pdf(p_corr_fungi_inactive, "Figures/Heatmap_Corr_Fungi_Inactive.pdf", height = 10)
+save_pheatmap_pdf(p_corr_fungi_closed, "Figures/Heatmap_Corr_Fungi_Closed.pdf", height = 10)
 
 # The same plots but at the GENUS level for the paper:
 # Bacteria
@@ -989,8 +996,8 @@ p_corr_bact_active_paper <- MakeCorrelationPlot(
 ``` r
 save_pheatmap_pdf(p_corr_bact_active_paper, "Figures/Heatmap_Corr_Bact_Active_top5_genus.pdf", height = 10)
 
-p_corr_bact_inactive_paper <- MakeCorrelationPlot(
-  genus_top5_bact[[2]], soil_chemistry_all_samples, bacteria_metadata, "Inactive",
+p_corr_bact_closed_paper <- MakeCorrelationPlot(
+  genus_top5_bact[[2]], soil_chemistry_all_samples, bacteria_metadata, "Closed",
   "Bact, genus, top 5%,\n & environmental parameters in active landfill sites"
 )
 ```
@@ -998,7 +1005,7 @@ p_corr_bact_inactive_paper <- MakeCorrelationPlot(
 ![](microbiome_analysis_of_a_landfill_files/figure-gfm/correlation-heatmaps-8.png)<!-- -->
 
 ``` r
-save_pheatmap_pdf(p_corr_bact_inactive_paper, "Figures/Heatmap_Corr_Bact_Inactive_top5_genus.pdf", height = 10)
+save_pheatmap_pdf(p_corr_bact_closed_paper, "Figures/Heatmap_Corr_Bact_Closed_top5_genus.pdf", height = 10)
 
 # Archaea
 p_corr_arch_active_paper <- MakeCorrelationPlot(
@@ -1012,16 +1019,16 @@ p_corr_arch_active_paper <- MakeCorrelationPlot(
 ``` r
 save_pheatmap_pdf(p_corr_arch_active_paper, "Figures/Heatmap_Corr_Arch_Active_top5_genus.pdf", height = 10)
 
-p_corr_arch_inactive_paper <- MakeCorrelationPlot(
-  genus_top5_arch[[2]], soil_chemistry_all_samples, archaea_metadata, "Inactive",
-  "Archea, genus, top 5%,\n & environmental parameters in inactive landfill sites"
+p_corr_arch_closed_paper <- MakeCorrelationPlot(
+  genus_top5_arch[[2]], soil_chemistry_all_samples, archaea_metadata, "Closed",
+  "Archea, genus, top 5%,\n & environmental parameters in closed landfill sites"
 )
 ```
 
 ![](microbiome_analysis_of_a_landfill_files/figure-gfm/correlation-heatmaps-10.png)<!-- -->
 
 ``` r
-save_pheatmap_pdf(p_corr_arch_inactive_paper, "Figures/Heatmap_Corr_Arch_Inactive_top5_genus.pdf", height = 10)
+save_pheatmap_pdf(p_corr_arch_closed_paper, "Figures/Heatmap_Corr_Arch_Closed_top5_genus.pdf", height = 10)
 
 # Fungi
 p_corr_fungi_active_paper <- MakeCorrelationPlot(
@@ -1035,21 +1042,21 @@ p_corr_fungi_active_paper <- MakeCorrelationPlot(
 ``` r
 save_pheatmap_pdf(p_corr_fungi_active_paper, "Figures/Heatmap_Corr_Fungi_Active_top5_genus.pdf", height = 10)
 
-p_corr_fungi_inactive_paper <- MakeCorrelationPlot(
-  genus_top5_fungi[[2]], soil_chemistry_all_samples, fungi_metadata, "Inactive",
-  "Fungi, genus, top 5%,\n & environmental parameters in inactive landfill sites"
+p_corr_fungi_closed_paper <- MakeCorrelationPlot(
+  genus_top5_fungi[[2]], soil_chemistry_all_samples, fungi_metadata, "Closed",
+  "Fungi, genus, top 5%,\n & environmental parameters in closed landfill sites"
 )
 ```
 
 ![](microbiome_analysis_of_a_landfill_files/figure-gfm/correlation-heatmaps-12.png)<!-- -->
 
 ``` r
-save_pheatmap_pdf(p_corr_fungi_inactive_paper, "Figures/Heatmap_Corr_Fungi_Inactive_top5_genus.pdf", height = 10)
+save_pheatmap_pdf(p_corr_fungi_closed_paper, "Figures/Heatmap_Corr_Fungi_Closed_top5_genus.pdf", height = 10)
 
 # arrange them in panels:
-plot_grid(p_corr_bact_active_paper$gtable, p_corr_bact_inactive_paper$gtable,
-          p_corr_arch_active_paper$gtable, p_corr_arch_inactive_paper$gtable,
-          p_corr_fungi_active$gtable, p_corr_fungi_inactive_paper$gtable,
+plot_grid(p_corr_bact_active_paper$gtable, p_corr_bact_closed_paper$gtable,
+          p_corr_arch_active_paper$gtable, p_corr_arch_closed_paper$gtable,
+          p_corr_fungi_active$gtable, p_corr_fungi_closed_paper$gtable,
           nrow = 3)
 ```
 
@@ -1088,13 +1095,13 @@ Plot1 <- MakeVennPlot(bacteria_otu_rel_abund) + ggtitle("Bacteria")
 Plot2 <- MakeVennPlot(arch_otu_rel_abund) + ggtitle("Archaea")
 Plot3 <- MakeVennPlot(fungi_otu_rel_abund) + ggtitle("Fungi")
 
-ggarrange(Plot1, Plot2, Plot3, nrow = 1, labels = c("A", "B", "C"))
+ggarrange(Plot1, Plot2, Plot3, nrow = 1, labels = c("G", "H", "I"))
 ```
 
 ![](microbiome_analysis_of_a_landfill_files/figure-gfm/venn-diagrams-1.png)<!-- -->
 
 ``` r
-ggsave("Figures/VennDiagram_All.pdf", width = 11, height = 7, create.dir = TRUE)
+ggsave("Figures/VennDiagram_All.pdf", width = 11, height = 4, create.dir = TRUE)
 ```
 
 # 16 Canonical Correspondence Analysis (CCA)
@@ -1277,6 +1284,18 @@ create_phyloseq_object <- function(otu_counts, taxo_table, metadata_table) {
 phyloseq_bacteria <- create_phyloseq_object(bacteria_otu_counts, bacteria_taxonomy, bacteria_metadata)
 phyloseq_arch     <- create_phyloseq_object(arch_otu_counts, archaea_taxonomy, archaea_metadata)
 phyloseq_fungi    <- create_phyloseq_object(fungi_otu_counts, fungi_taxonomy, fungi_metadata)
+
+## Remake the phyloseq object, but name the Sites Closed --> Closed instead
+bacteria_metadata <- bacteria_metadata %>% mutate(Sites = ifelse(Sites == "Closed", "Closed", Sites))
+
+archaea_metadata <- archaea_metadata %>% mutate(Sites = ifelse(Sites == "Closed", "Closed", Sites))
+
+fungi_metadata <- fungi_metadata %>% mutate(Sites = ifelse(Sites == "Closed", "Closed", Sites))
+
+
+phyloseq_bacteria <- create_phyloseq_object(bacteria_otu_counts, bacteria_taxonomy, bacteria_metadata)
+phyloseq_arch     <- create_phyloseq_object(arch_otu_counts, archaea_taxonomy, archaea_metadata)
+phyloseq_fungi    <- create_phyloseq_object(fungi_otu_counts, fungi_taxonomy, fungi_metadata)
 ```
 
 ### 17.1.1 Bar plot on phyloseq object using MicroViz
@@ -1440,7 +1459,7 @@ ggarrange(Plot1, Plot2, Plot3, labels = c("A", "B", "C"), common.legend = TRUE)
 ![](microbiome_analysis_of_a_landfill_files/figure-gfm/alpha-comparisons-1.png)<!-- -->
 
 ``` r
-ggsave("Figures/Diversity_Alpha_Shannon_WellName_all_with_stats.pdf", width = 11, height = 8, create.dir = TRUE)
+ggsave("Figures/Diversity_Alpha_Shannon_WellName_all_with_stats.pdf", width = 11, height = 6, create.dir = TRUE)
 
 Plot1 <- PlotDiversity_Compare(phyloseq_bacteria, "Depth", "shannon") + ggtitle("Bacteria")
 Plot2 <- PlotDiversity_Compare(phyloseq_arch, "Depth", "shannon") + ggtitle("Archaea")
@@ -1452,10 +1471,110 @@ ggarrange(Plot1, Plot2, Plot3, labels = c("A", "B", "C"), common.legend = TRUE)
 ![](microbiome_analysis_of_a_landfill_files/figure-gfm/alpha-comparisons-2.png)<!-- -->
 
 ``` r
-ggsave("Figures/Diversity_Alpha_Shannon_Depth_all_with_stats.pdf", width = 11, height = 8, create.dir = TRUE)
+ggsave("Figures/Diversity_Alpha_Shannon_Depth_all_with_stats.pdf", width = 11, height = 6, create.dir = TRUE)
+
+# Between sites:
+
+
+Plot1 <- PlotDiversity_Compare(phyloseq_bacteria, "Sites", "shannon") + ggtitle("Bacteria") + theme(axis.text = element_text(size=12),axis.title = element_text(size=14))+
+  ylab("Shannon diversity index")
+Plot1
 ```
 
-## 17.4 Beta Diversity (Bray-Curtis NMDS)
+![](microbiome_analysis_of_a_landfill_files/figure-gfm/alpha-comparisons-3.png)<!-- -->
+
+``` r
+Plot2 <- PlotDiversity_Compare(phyloseq_arch, "Sites", "shannon") + ggtitle("Archaea") + theme(axis.text = element_text(size=12),axis.title = element_text(size=14))+
+  ylab("Shannon diversity index")
+Plot2
+```
+
+![](microbiome_analysis_of_a_landfill_files/figure-gfm/alpha-comparisons-4.png)<!-- -->
+
+``` r
+Plot3 <- PlotDiversity_Compare(phyloseq_fungi, "Sites", "shannon") + ggtitle("Fungi") + theme(axis.text = element_text(size=12), axis.title = element_text(size=14))+
+  ylab("Shannon diversity index")
+Plot3
+```
+
+![](microbiome_analysis_of_a_landfill_files/figure-gfm/alpha-comparisons-5.png)<!-- -->
+
+``` r
+ggarrange(Plot1, Plot2, Plot3, labels = c("A", "B", "C"), common.legend = TRUE, nrow=1)+
+  theme(axis.text = element_text(size=12))
+```
+
+![](microbiome_analysis_of_a_landfill_files/figure-gfm/alpha-comparisons-6.png)<!-- -->
+
+``` r
+ggsave("Figures/Diversity_Alpha_Shannon_Sites_all_with_stats.pdf", width = 12, height = 5, create.dir = TRUE)
+```
+
+## 17.4 Shannon Diversity index all:
+
+``` r
+# Order I want:
+site_levels <- c("Control", "Surface", "Active", "Closed", "Leachate")
+well_levels <- c("GW143", "GW144", "GW3", "GW4")
+
+
+
+PlotShannonDiv <- function(ps.object){
+  
+  taxa.shannon <- vegan::diversity(t(as(otu_table(ps.object), "matrix")), 
+                                                   index = "shannon")
+  
+  shannon_df <- data.frame(
+  SampleID = names(taxa.shannon),
+  Shannon  = as.numeric(taxa.shannon),
+  row.names = NULL
+) %>%
+  left_join(
+    as(sample_data(ps.object), "data.frame") %>%
+      rownames_to_column("SampleID"),
+    by = "SampleID"
+  ) %>%
+  mutate(
+    Sites_clean = str_to_title(trimws(as.character(Sites))),
+    Sites_ord   = factor(Sites_clean, levels = site_levels),
+    Well_ord    = factor(trimws(as.character(WellName)), levels = well_levels)
+  ) %>%
+  arrange(Sites_ord, Well_ord, SampleID) %>%
+  mutate(
+    SampleID = factor(SampleID, levels = rev(unique(SampleID)))
+  )
+
+my_plot <- ggplot(shannon_df, aes(x=Shannon, y=SampleID, col=WellName))+
+  geom_point()+
+  theme_cowplot()+
+      scale_color_manual(values = c(
+       "Control" = "red", "Leachate" = "violet", Surface = "hotpink2",
+       "GW143"="orange",
+       "GW144"="darkgreen",
+       "GW53"="skyblue2",
+       "GW54"="blue"
+    )) 
+
+return(my_plot)
+}
+
+
+Plot1 <- PlotShannonDiv(ps.object = phyloseq_bacteria)
+Plot2 <- PlotShannonDiv(ps.object = phyloseq_arch)
+Plot3 <- PlotShannonDiv(ps.object = phyloseq_fungi)
+
+
+ggarrange(Plot1, Plot2, Plot3, labels = c("A", "B", "C"), common.legend = TRUE, nrow=1, legend="right")+
+  theme(axis.text = element_text(size=12))
+```
+
+![](microbiome_analysis_of_a_landfill_files/figure-gfm/shannon-diversity-full-1.png)<!-- -->
+
+``` r
+ggsave("Figures/Diversity_shannon_all.pdf", width = 11, height = 6, create.dir = TRUE)
+```
+
+## 17.5 Beta Diversity (Bray-Curtis NMDS)
 
 We did a similar function for the meta diversities.
 
@@ -1473,21 +1592,35 @@ MakeOrdinationPlotsNMDS <- function(phyloseq_object) {
     rownames_to_column("sample")
 
   BC.nmds.point <- left_join(BC.nmds.point, metadata.df, by = "sample")
-
-  p_nmds <- ggplot(BC.nmds.point, aes(x = MDS1, y = MDS2, col = Depth, shape = Sites)) +
+  
+  # The colors will be WellNames instead
+  p_nmds <- ggplot(BC.nmds.point, aes(x = MDS1, 
+                                      y = MDS2, 
+                                      col = WellName, 
+                                      shape = Sites)) +
     geom_point(size = 5) +
     ggtitle("Bray-Curtis NMDS") +
     scale_shape_manual(values = c(
-      "Active" = 19, "Inactive" = 1, "Surface" = 24, "Leachate" = 15, "Control" = 7
+      "Active" = 19, "Closed" = 1, "Surface" = 24, "Leachate" = 15, "Control" = 7
     )) +
+    stat_ellipse(geom = "polygon", alpha = 0.2, level = 0.95, fill=NA) +
     scale_color_manual(values = c(
-      "3" = "#CFD8F8", "10" = "#AEBEF6", "20" = "#95ABF6", "30" = "#7C97F3",
-      "40" = "#6686F2", "50" = "#4A70F3", "60" = "#345FF3", "70" = "#194AF4",
-      "80" = "#0932C0", "90" = "#06207D", "Control" = "red", "Leachate" = "green"
+       "Control" = "red", "Leachate" = "violet", Surface = "hotpink2",
+       "GW143"="orange",
+       "GW144"="darkgreen",
+       "GW53"="skyblue2",
+       "GW54"="blue"
     )) +
-    theme_classic()
+    theme_classic()+
+    ggtitle("")
+  
+  #p_nmds
 
-  ggsave(paste0("Figures/NMDS_plot_", ps_name, ".pdf"), plot = p_nmds, width = 8, height = 5, create.dir = TRUE)
+  ggsave(plot = p_nmds,
+         filename = paste0("Figures/NMDS_plot_", ps_name, ".pdf"), 
+        width = 8, 
+        height = 5, 
+        create.dir = TRUE)
 
   otu_bray <- vegdist(otu_mat, method = "bray")
   ord <- cmdscale(otu_bray, k = nrow(otu_mat) - 1, eig = TRUE, add = TRUE)
@@ -1499,22 +1632,20 @@ MakeOrdinationPlotsNMDS <- function(phyloseq_object) {
   return(p_nmds)
 }
 
-MakeOrdinationPlotsNMDS(phyloseq_bacteria)
+plot1 <- MakeOrdinationPlotsNMDS(phyloseq_bacteria)
+plot2 <- MakeOrdinationPlotsNMDS(phyloseq_arch)
+plot3 <- MakeOrdinationPlotsNMDS(phyloseq_fungi)
+
+ggarrange(plot1, plot2, plot3, labels=c("D","E","F"), 
+          nrow=1, 
+          common.legend = TRUE, legend = "right")
 ```
 
 ![](microbiome_analysis_of_a_landfill_files/figure-gfm/beta-diversity-nmds-1.png)<!-- -->
 
 ``` r
-MakeOrdinationPlotsNMDS(phyloseq_arch)
+ggsave("Figures/NMDS_all.pdf", width = 11, height = 4, create.dir = TRUE)
 ```
-
-![](microbiome_analysis_of_a_landfill_files/figure-gfm/beta-diversity-nmds-2.png)<!-- -->
-
-``` r
-MakeOrdinationPlotsNMDS(phyloseq_fungi)
-```
-
-![](microbiome_analysis_of_a_landfill_files/figure-gfm/beta-diversity-nmds-3.png)<!-- -->
 
 # 18 Soil Biogeochemistry Plots
 

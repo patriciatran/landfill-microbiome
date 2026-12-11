@@ -82,18 +82,23 @@ This chunk of code also generates a simple heatmap showing whether fungi, archae
 ```{r load-metadata, fig.fullwidth=TRUE}
 bacteria_metadata <- read.csv("Input/Bacteria/Bacteria_metadata.withenvironmentalforcca.csv") %>%
   dplyr::select(sample_id, WellName, Depth, Years, Sites) %>%
-  mutate(origin = "Bacteria_metadata", Depth = as.factor(Depth))
+  mutate(origin = "Bacteria_metadata", Depth = as.factor(Depth),
+         Sites = ifelse(Sites == "Inactive","Closed",Sites))
 
 archaea_metadata <- read.csv("Input/Archaea/Archaea_metadata.withenvironmental.csv") %>%
   dplyr::select(sample_id = sample, WellName, Depth, Years, Sites) %>%
-  mutate(origin = "Archaea_metadata", Depth = as.factor(Depth))
+  mutate(origin = "Bacteria_metadata", Depth = as.factor(Depth),
+         Sites = ifelse(Sites == "Inactive","Closed",Sites))
 
 fungi_metadata <- read.csv("Input/Fungi/Fungi_metadata.withenvironmentalforcca.csv") %>%
   dplyr::select(sample_id, WellName, Depth, Years, Sites) %>%
-  mutate(origin = "Fungi_metadata", Depth = as.factor(Depth))
+  mutate(origin = "Bacteria_metadata", Depth = as.factor(Depth),
+         Sites = ifelse(Sites == "Inactive","Closed",Sites))
 
 metadata_all <- full_join(bacteria_metadata, archaea_metadata) %>%
   full_join(fungi_metadata)
+
+metadata_all <- metadata_all %>% mutate(Sites = ifelse(Sites == "Inactive","Closed",Sites))
 
 write.table(metadata_all, "Tables/metadata_sample_all.tsv", sep = "\t", quote = FALSE, row.names = FALSE)
 
@@ -222,7 +227,7 @@ To ensure consistency in the plots and because we want to organize the wells in 
 ```{r factor-levels-colors, fig.fullwidth=TRUE}
 well_levels <- c("Control", "Surface", "GW143", "GW144", "GW53", "GW54", "Leachate")
 
-sites_levels <- c("Control", "Surface", "Active", "Inactive", "Leachate")
+sites_levels <- c("Control", "Surface", "Active", "Closed", "Leachate")
 
 depth_levels <- c("Control", "3", "10", "20", "30", "40", "50", "60", "70", "80", "90", "Leachate")
 
@@ -722,11 +727,11 @@ p_corr_bact_active <- MakeCorrelationPlot(
 )
 save_pheatmap_pdf(p_corr_bact_active, "Figures/Heatmap_Corr_Bacteria_Active.pdf", height = 10)
 
-p_corr_bact_inactive <- MakeCorrelationPlot(
-  class_top10_bact[[2]], soil_chemistry_all_samples, bacteria_metadata, "Inactive",
-  "Bacteria & environmental parameters in inactive landfill sites"
+p_corr_bact_closed <- MakeCorrelationPlot(
+  class_top10_bact[[2]], soil_chemistry_all_samples, bacteria_metadata, "Closed",
+  "Bacteria & environmental parameters in closed landfill sites"
 )
-save_pheatmap_pdf(p_corr_bact_inactive, "Figures/Heatmap_Corr_Bacteria_Inactive.pdf", height = 10)
+save_pheatmap_pdf(p_corr_bact_closed, "Figures/Heatmap_Corr_Bacteria_Closed.pdf", height = 10)
 
 # Archaea
 p_corr_arch_active <- MakeCorrelationPlot(
@@ -735,11 +740,11 @@ p_corr_arch_active <- MakeCorrelationPlot(
 )
 save_pheatmap_pdf(p_corr_arch_active, "Figures/Heatmap_Corr_Archaea_Active.pdf", height = 10)
 
-p_corr_arch_inactive <- MakeCorrelationPlot(
-  class_top10_arch[[2]], soil_chemistry_all_samples, archaea_metadata, "Inactive",
-  "Archaea & environmental parameters in inactive landfill sites"
+p_corr_arch_closed <- MakeCorrelationPlot(
+  class_top10_arch[[2]], soil_chemistry_all_samples, archaea_metadata, "Closed",
+  "Archaea & environmental parameters in closed landfill sites"
 )
-save_pheatmap_pdf(p_corr_arch_inactive, "Figures/Heatmap_Corr_Archaea_Inactive.pdf", height = 10)
+save_pheatmap_pdf(p_corr_arch_closed, "Figures/Heatmap_Corr_Archaea_Closed.pdf", height = 10)
 
 # Fungi
 p_corr_fungi_active <- MakeCorrelationPlot(
@@ -748,11 +753,11 @@ p_corr_fungi_active <- MakeCorrelationPlot(
 )
 save_pheatmap_pdf(p_corr_fungi_active, "Figures/Heatmap_Corr_Fungi_Active.pdf", height = 10)
 
-p_corr_fungi_inactive <- MakeCorrelationPlot(
-  class_top10_fungi[[2]], soil_chemistry_all_samples, fungi_metadata, "Inactive",
-  "Fungi & environmental parameters in inactive landfill sites"
+p_corr_fungi_closed <- MakeCorrelationPlot(
+  class_top10_fungi[[2]], soil_chemistry_all_samples, fungi_metadata, "Closed",
+  "Fungi & environmental parameters in closed landfill sites"
 )
-save_pheatmap_pdf(p_corr_fungi_inactive, "Figures/Heatmap_Corr_Fungi_Inactive.pdf", height = 10)
+save_pheatmap_pdf(p_corr_fungi_closed, "Figures/Heatmap_Corr_Fungi_Closed.pdf", height = 10)
 
 # The same plots but at the GENUS level for the paper:
 # Bacteria
@@ -762,11 +767,11 @@ p_corr_bact_active_paper <- MakeCorrelationPlot(
 )
 save_pheatmap_pdf(p_corr_bact_active_paper, "Figures/Heatmap_Corr_Bact_Active_top5_genus.pdf", height = 10)
 
-p_corr_bact_inactive_paper <- MakeCorrelationPlot(
-  genus_top5_bact[[2]], soil_chemistry_all_samples, bacteria_metadata, "Inactive",
+p_corr_bact_closed_paper <- MakeCorrelationPlot(
+  genus_top5_bact[[2]], soil_chemistry_all_samples, bacteria_metadata, "Closed",
   "Bact, genus, top 5%,\n & environmental parameters in active landfill sites"
 )
-save_pheatmap_pdf(p_corr_bact_inactive_paper, "Figures/Heatmap_Corr_Bact_Inactive_top5_genus.pdf", height = 10)
+save_pheatmap_pdf(p_corr_bact_closed_paper, "Figures/Heatmap_Corr_Bact_Closed_top5_genus.pdf", height = 10)
 
 # Archaea
 p_corr_arch_active_paper <- MakeCorrelationPlot(
@@ -775,12 +780,12 @@ p_corr_arch_active_paper <- MakeCorrelationPlot(
 )
 save_pheatmap_pdf(p_corr_arch_active_paper, "Figures/Heatmap_Corr_Arch_Active_top5_genus.pdf", height = 10)
 
-p_corr_arch_inactive_paper <- MakeCorrelationPlot(
-  genus_top5_arch[[2]], soil_chemistry_all_samples, archaea_metadata, "Inactive",
-  "Archea, genus, top 5%,\n & environmental parameters in inactive landfill sites"
+p_corr_arch_closed_paper <- MakeCorrelationPlot(
+  genus_top5_arch[[2]], soil_chemistry_all_samples, archaea_metadata, "Closed",
+  "Archea, genus, top 5%,\n & environmental parameters in closed landfill sites"
 )
 
-save_pheatmap_pdf(p_corr_arch_inactive_paper, "Figures/Heatmap_Corr_Arch_Inactive_top5_genus.pdf", height = 10)
+save_pheatmap_pdf(p_corr_arch_closed_paper, "Figures/Heatmap_Corr_Arch_Closed_top5_genus.pdf", height = 10)
 
 # Fungi
 p_corr_fungi_active_paper <- MakeCorrelationPlot(
@@ -789,16 +794,16 @@ p_corr_fungi_active_paper <- MakeCorrelationPlot(
 )
 save_pheatmap_pdf(p_corr_fungi_active_paper, "Figures/Heatmap_Corr_Fungi_Active_top5_genus.pdf", height = 10)
 
-p_corr_fungi_inactive_paper <- MakeCorrelationPlot(
-  genus_top5_fungi[[2]], soil_chemistry_all_samples, fungi_metadata, "Inactive",
-  "Fungi, genus, top 5%,\n & environmental parameters in inactive landfill sites"
+p_corr_fungi_closed_paper <- MakeCorrelationPlot(
+  genus_top5_fungi[[2]], soil_chemistry_all_samples, fungi_metadata, "Closed",
+  "Fungi, genus, top 5%,\n & environmental parameters in closed landfill sites"
 )
-save_pheatmap_pdf(p_corr_fungi_inactive_paper, "Figures/Heatmap_Corr_Fungi_Inactive_top5_genus.pdf", height = 10)
+save_pheatmap_pdf(p_corr_fungi_closed_paper, "Figures/Heatmap_Corr_Fungi_Closed_top5_genus.pdf", height = 10)
 
 # arrange them in panels:
-plot_grid(p_corr_bact_active_paper$gtable, p_corr_bact_inactive_paper$gtable,
-          p_corr_arch_active_paper$gtable, p_corr_arch_inactive_paper$gtable,
-          p_corr_fungi_active$gtable, p_corr_fungi_inactive_paper$gtable,
+plot_grid(p_corr_bact_active_paper$gtable, p_corr_bact_closed_paper$gtable,
+          p_corr_arch_active_paper$gtable, p_corr_arch_closed_paper$gtable,
+          p_corr_fungi_active$gtable, p_corr_fungi_closed_paper$gtable,
           nrow = 3)
 
 #ggsave("Figures/Heatmap_Corr_for_Paper_All_Top5_Genus.pdf", width = 10, height = 11)
@@ -972,12 +977,12 @@ phyloseq_bacteria <- create_phyloseq_object(bacteria_otu_counts, bacteria_taxono
 phyloseq_arch     <- create_phyloseq_object(arch_otu_counts, archaea_taxonomy, archaea_metadata)
 phyloseq_fungi    <- create_phyloseq_object(fungi_otu_counts, fungi_taxonomy, fungi_metadata)
 
-## Remake the phyloseq object, but name the Sites Inactive --> Closed instead
-bacteria_metadata <- bacteria_metadata %>% mutate(Sites = ifelse(Sites == "Inactive", "Closed", Sites))
+## Remake the phyloseq object, but name the Sites Closed --> Closed instead
+bacteria_metadata <- bacteria_metadata %>% mutate(Sites = ifelse(Sites == "Closed", "Closed", Sites))
 
-archaea_metadata <- archaea_metadata %>% mutate(Sites = ifelse(Sites == "Inactive", "Closed", Sites))
+archaea_metadata <- archaea_metadata %>% mutate(Sites = ifelse(Sites == "Closed", "Closed", Sites))
 
-fungi_metadata <- fungi_metadata %>% mutate(Sites = ifelse(Sites == "Inactive", "Closed", Sites))
+fungi_metadata <- fungi_metadata %>% mutate(Sites = ifelse(Sites == "Closed", "Closed", Sites))
 
 
 phyloseq_bacteria <- create_phyloseq_object(bacteria_otu_counts, bacteria_taxonomy, bacteria_metadata)
@@ -1137,6 +1142,69 @@ ggsave("Figures/Diversity_Alpha_Shannon_Sites_all_with_stats.pdf", width = 12, h
 
 ```
 
+## Shannon Diversity index all:
+
+```{r shannon-diversity-full, fig.fullwidth=TRUE}
+
+# Order I want:
+site_levels <- c("Control", "Surface", "Active", "Closed", "Leachate")
+well_levels <- c("GW143", "GW144", "GW3", "GW4")
+
+
+
+PlotShannonDiv <- function(ps.object){
+  
+  taxa.shannon <- vegan::diversity(t(as(otu_table(ps.object), "matrix")), 
+                                                   index = "shannon")
+  
+  shannon_df <- data.frame(
+  SampleID = names(taxa.shannon),
+  Shannon  = as.numeric(taxa.shannon),
+  row.names = NULL
+) %>%
+  left_join(
+    as(sample_data(ps.object), "data.frame") %>%
+      rownames_to_column("SampleID"),
+    by = "SampleID"
+  ) %>%
+  mutate(
+    Sites_clean = str_to_title(trimws(as.character(Sites))),
+    Sites_ord   = factor(Sites_clean, levels = site_levels),
+    Well_ord    = factor(trimws(as.character(WellName)), levels = well_levels)
+  ) %>%
+  arrange(Sites_ord, Well_ord, SampleID) %>%
+  mutate(
+    SampleID = factor(SampleID, levels = rev(unique(SampleID)))
+  )
+
+my_plot <- ggplot(shannon_df, aes(x=Shannon, y=SampleID, col=WellName))+
+  geom_point()+
+  theme_cowplot()+
+      scale_color_manual(values = c(
+       "Control" = "red", "Leachate" = "violet", Surface = "hotpink2",
+       "GW143"="orange",
+       "GW144"="darkgreen",
+       "GW53"="skyblue2",
+       "GW54"="blue"
+    )) 
+
+return(my_plot)
+}
+
+
+Plot1 <- PlotShannonDiv(ps.object = phyloseq_bacteria)
+Plot2 <- PlotShannonDiv(ps.object = phyloseq_arch)
+Plot3 <- PlotShannonDiv(ps.object = phyloseq_fungi)
+
+
+ggarrange(Plot1, Plot2, Plot3, labels = c("A", "B", "C"), common.legend = TRUE, nrow=1, legend="right")+
+  theme(axis.text = element_text(size=12))
+
+ggsave("Figures/Diversity_shannon_all.pdf", width = 11, height = 6, create.dir = TRUE)
+
+```
+
+
 ## Beta Diversity (Bray-Curtis NMDS)
 
 We did a similar function for the meta diversities.
@@ -1155,19 +1223,6 @@ MakeOrdinationPlotsNMDS <- function(phyloseq_object) {
     rownames_to_column("sample")
 
   BC.nmds.point <- left_join(BC.nmds.point, metadata.df, by = "sample")
-
-  # p_nmds <- ggplot(BC.nmds.point, aes(x = MDS1, y = MDS2, col = Depth, shape = Sites)) +
-  #   geom_point(size = 5) +
-  #   ggtitle("Bray-Curtis NMDS") +
-  #   scale_shape_manual(values = c(
-  #     "Active" = 19, "Closed" = 1, "Surface" = 24, "Leachate" = 15, "Control" = 7
-  #   )) +
-  #   scale_color_manual(values = c(
-  #     "3" = "#CFD8F8", "10" = "#AEBEF6", "20" = "#95ABF6", "30" = "#7C97F3",
-  #     "40" = "#6686F2", "50" = "#4A70F3", "60" = "#345FF3", "70" = "#194AF4",
-  #     "80" = "#0932C0", "90" = "#06207D", "Control" = "red", "Leachate" = "green"
-  #   )) +
-  #   theme_classic()
   
   # The colors will be WellNames instead
   p_nmds <- ggplot(BC.nmds.point, aes(x = MDS1, 
